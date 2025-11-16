@@ -1,10 +1,10 @@
 
+import imageKit from "../configs/imageKit.js";
+import Resume from "../models/Resume.js";
+import fs from 'fs';
 
 //controller for new resume creation
 //POST : /api/resumes/create
-
-import Resume from "../models/Resume.js";
-
 export const createResume = async (req, res) => {
     try {
         const userId = req.userId;
@@ -83,7 +83,22 @@ export const updateResume = async (req, res) => {
         const userId = req.userId;
         const { resumeId, resumeData, removeBackground } = req.body;
         const image = req.file;
+
         let resumeDataCopy = JSON.parse(resumeData);
+
+        if (image) {
+
+            const imageBufferData = fs.createReadStream(image.path);
+            const response = await imageKit.files.upload({
+                file: imageBufferData,
+                fileName: 'resume.jpg',
+                folder: 'user-resumes',
+                transformation: {
+                    pre: 'w-300, h-300, fo-face, z-0.75' + (removeBackground ? ', e-bgremove' : '')
+                }
+            });
+            resumeDataCopy.personal_info.image = response.url;
+        }
 
         const resume = await Resume.findOneAndUpdate({ userId, _id: resumeId }, resumeDataCopy, { new: true });
         
