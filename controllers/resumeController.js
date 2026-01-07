@@ -1,4 +1,3 @@
-
 import imageKit from "../configs/imageKit.js";
 import Resume from "../models/Resume.js";
 import fs from 'fs';
@@ -27,7 +26,6 @@ export const deleteResume = async (req, res) => {
     try {
         const userId = req.userId;
         const { resumeId} = req.params;
-       
         await Resume.findOneAndDelete({ userId, _id: resumeId });
         
         //return success response
@@ -44,7 +42,6 @@ export const getResumeById = async (req, res) => {
     try {
         const userId = req.userId;
         const { resumeId} = req.params;
-       
         const resume = await Resume.findOne({ userId, _id: resumeId });
 
         if (!resume) {
@@ -84,7 +81,13 @@ export const updateResume = async (req, res) => {
         const { resumeId, resumeData, removeBackground } = req.body;
         const image = req.file;
 
-        let resumeDataCopy = JSON.parse(resumeData);
+        let resumeDataCopy;// maybe it's causing issue
+        // let resumeDataCopy = JSON.parse(JSON.stringify(resumeData));
+        if (typeof resumeData === 'string') {
+            resumeDataCopy = await JSON.parse(resumeData)
+        } else {
+            resumeDataCopy = structuredClone(resumeData)
+        }
 
         if (image) {
 

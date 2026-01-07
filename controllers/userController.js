@@ -1,3 +1,5 @@
+// userController.js
+
 import User from "../models/User.js";
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
@@ -41,7 +43,7 @@ export const registerUser = async (req, res) => {
     }
 }
 
-//controller for user registration
+//controller for user login
 //POST : /api/users/login
 
 export const loginUser = async (req, res) => {
@@ -50,11 +52,11 @@ export const loginUser = async (req, res) => {
 
         //check if user already exists
         const user = await User.findOne({ email })
-        if (user) {
+        if (!user) {
             return res.status(400).json({message: 'Invalid email or password'})
         }
 
-        //check password
+        //check if password is correct
         if (!user.comparePassword(password)) {
             return res.status(400).json({message: 'Invalid email or password'})
         }
@@ -68,18 +70,17 @@ export const loginUser = async (req, res) => {
     }
 }
 
-//controller for getting user id
+//controller for getting user by id
 //GET : /api/users/data
 
 export const getUserById = async (req, res) => {
     try {
-       
         const userId = req.userId;
 
         //check if user already exists
         const user = await User.findById(userId);
         if (!user) {
-            return res.status(400).json({message: 'User not found'})
+            return res.status(404).json({message: 'User not found'})
         }
 
         //return user
